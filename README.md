@@ -1,0 +1,55 @@
+# HiSim Agent Replay
+
+面向魔搭 AI 公开赛 2027 课题 3.2 的 SGLang KV 缓存命中率仿真与验证工具。通过纯 CPU 回放预测并发 Agent 的前缀复用情况，另用物理 GPU 独立采集对照数据。
+
+支持 LRU、SLRU、TLRU 和 Priority，支持多轮、子任务依赖、分支并发、父会话恢复、分块预填充和驱逐事件追踪。
+
+## 快速验证
+
+Linux 或 WSL Ubuntu，Python 3.12。在仓库根目录执行。以下命令不需要模型、数据集或 GPU。
+
+```bash
+python3 -m unittest -q
+python3 complex_agentic.py complex_example.json
+```
+
+已有 SGLang 聊天服务时，运行 `python3 complex_agentic.py complex_example.json --port 30000 --output 8 --out /tmp/agentic.json`。标准 agentic-trace 输入按轮回填 assistant 回复。示例中可选字段 x_replay 为跨会话依赖扩展。
+
+## 纯 CPU 仿真
+
+本项目使用 [SGLang](https://github.com/sgl-project/sglang) 固定版本的 HiSim。默认工作目录为 `~/modelscope_2027`，可用 HISIM_HOME 覆盖。下列命令面向新 Linux 环境，需要 Git、uv、Python 3.12 和网络。依赖快照来自本地实验，尚未在全新机器上验证安装。
+
+```bash
+project=$PWD
+export HISIM_HOME="$HOME/modelscope_2027"
+mkdir -p "$HISIM_HOME"
+cd "$HISIM_HOME"
+uv venv --python 3.12 .venv
+git clone --filter=blob:none https://github.com/sgl-project/sglang.git
+git -C sglang checkout --detach 0103c5ed1ac25c24fd8507c853c458c278a78306
+uv pip install --no-deps --default-index https://download.pytorch.org/whl/cpu torch==2.14.0+cpu torchvision==0.29.0+cpu
+uv pip install -r "$project/hisim-cpu.lock.txt"
+uv pip install --no-deps -e sglang/tools/sglang-simulator
+cd "$project"
+bash run-hisim.sh
+```
+
+完整服务器回放需将 [Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B) 模型目录放在 `$HISIM_HOME/Qwen2.5-0.5B` 下。[AgentX Weka](https://huggingface.co/datasets/semianalysisai/cc-traces-weka-062126) 数据由用户本地获取，约 1.85 GB，下载完成后校验摘要。请遵守各上游项目的使用条款。
+
+```bash
+python3 fetch_weka.py
+python3 weka_data.py
+python3 visibility_cpu.py presets/4060 lru 81920 --roots b699b717 04dba6fe --dest runs/demo
+```
+
+输出目录须为新目录。预测器用三次 CPU 仿真生成一份固定结果。匿名哈希块映射为合成 token，保留全部请求和块顺序。4060 预设将每个 64-token 块缩至 13 token，输出量除以 64 后向上取整，等待间隔乘 0.02 并封顶 0.35 秒。该缩放适配 32K 上下文。GPU 只用于另行验证，依赖快照见 sglang-gpu.lock.txt。
+
+## 实验结果与边界
+
+在两组独立复杂负载、四策略、三容量、三轮 RTX 4060 Laptop 真机对照中，固定完整模型的综合绝对误差为 0.3121 个百分点，最差 2.7795，逐请求加权绝对误差为 0.8386。三次 CPU 中位数基线的综合误差为 0.3080。以上为缩放轨迹的本机结果，未经赛事评测。
+
+- [按策略和容量查看结果](results/cells.csv)
+- [查看消融实验](results/ablation.csv)
+- [闭环回放器](complex_replay.py) · [预测模型](visibility_model.py) · [独立 CPU 入口](visibility_cpu.py) · [评分及审计](visibility_score.py)
+
+开发阶段的批量复现实验脚本会引用本地 runs 目录中的历史封存记录。仓库发布源码、测试、预设和汇总结果，不含原始轨迹、模型权重、真机逐请求日志或本地运行目录。

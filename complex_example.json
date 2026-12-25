@@ -1,0 +1,16 @@
+{
+  "metadata": {"description": "Two parallel subtasks, followed by a join. x_replay is optional."},
+  "conversations": [
+    [
+      {"messages":[{"role":"system","content":"Answer briefly."},{"role":"user","content":"Plan two checks for a cache."}],"prompt_tokens":24,"x_replay":{"id":"plan"}},
+      {"messages":[{"role":"user","content":"Both checks are complete. Summarize our plan."}],"x_replay":{"id":"summary","after":["a2","b"]}}
+    ],
+    [
+      {"messages":[{"role":"user","content":"Describe a cache hit."}],"x_replay":{"id":"a","after":["plan"]}},
+      {"messages":[{"role":"user","content":"Give one example."}],"x_replay":{"id":"a2","delay_s":0.01}}
+    ],
+    [
+      {"messages":[{"role":"user","content":"Describe cache eviction."}],"x_replay":{"id":"b","after":["plan"],"after_start":["a"]}}
+    ]
+  ]
+}

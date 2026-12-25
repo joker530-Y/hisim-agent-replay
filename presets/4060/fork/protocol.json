@@ -1,0 +1,20 @@
+{
+  "params": {
+    "width": 13,
+    "output_divisor": 64,
+    "scale": 0.02,
+    "gap_cap": 0.35
+  },
+  "policies": {
+    "lru": {},
+    "slru": {
+      "protected_threshold": 2
+    },
+    "tlru": {
+      "threshold": 8192,
+      "next_prompt_estimate": 1024
+    },
+    "priority": {}
+  },
+  "limit": 6
+}

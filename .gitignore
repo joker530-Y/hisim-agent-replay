@@ -1,0 +1,20 @@
+# Explicit release list. Local logs, weights and raw traces stay out by default.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/*.py
+!/*.sh
+!/*.lock.txt
+!/complex_example.json
+!/calibration/
+calibration/*
+!calibration/*.py
+!/presets/
+!/results/
+results/*
+!results/*.csv
+!results/*.md
+__pycache__/
+*.pyc
+.env*
