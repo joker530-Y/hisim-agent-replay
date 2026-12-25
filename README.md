@@ -46,6 +46,8 @@ python3 visibility_cpu.py presets/4060 lru 81920 --roots b699b717 04dba6fe --des
 
 ## 确定性调度对照
 
+**[十轮真机对照报告](results/ordered.md)**　9 个高压力组合分别运行固定顺序和自然并发各 10 次。固定组 8,530 个请求的命中 token 数全部一致，区间退化为单点。自然组平均误差 0.4012 个百分点，预测区间覆盖率 86.67%，尚未达到 90%。运行 `python3 verify_ordered_results.py` 可离线复核汇总指标。
+
 运行 `bash run-ordered.sh cpu` 生成两种模式的 CPU 预测。使用 `bash run-ordered.sh new` 会在 CPU 结果封存后另行启动 GPU 复测。需要独立的 GPU Python 环境 `$HISIM_HOME/gpu`。长时间实验可用 `bash run-ordered.sh resume 实验目录` 接续完整对照。
 
 两种模式共用相同的请求内容、优先级和前置依赖。固定组根据依赖图分批，客户端按序发送，在临时 SGLang 副本中等待同批到齐后按预定顺序交给调度器，批间等待全部返回。自然组维持原始客户端闭环，无额外屏障。固定组同时控制请求顺序和批次边界，无法单独归因于排序。实验控制代码不会修改上游检出目录。
