@@ -44,6 +44,10 @@ python3 visibility_cpu.py presets/4060 lru 81920 --roots b699b717 04dba6fe --des
 
 输出目录须为新目录。预测器用三次 CPU 仿真生成一份固定结果。匿名哈希块映射为合成 token，保留全部请求和块顺序。4060 预设将每个 64-token 块缩至 13 token，输出量除以 64 后向上取整，等待间隔乘 0.02 并封顶 0.35 秒。该缩放适配 32K 上下文。GPU 只用于另行验证，依赖快照见 sglang-gpu.lock.txt。
 
+## 49,152 token 高压力专项
+
+[连续驱逐与恢复概率盲测报告](results/streak.md) 包含 40 次 CPU 回放和 80 次真机复测。风险感知主方案覆盖率 95%，相对样本内中位数下界的额外误差为 0.2280 个百分点，未达到 0.2 目标。固定 4 次对照为 0.1898 个百分点、覆盖率 97.5%，但对样本选择敏感。运行 `python3 verify_streak_results.py` 可离线复核。准备好数据和 CPU 环境后，可用 `bash run-streak.sh cpu` 或 `bash run-streak.sh four` 运行对应方案。本轮每个匿名块映射为 9 个 token。
+
 ## 多分支调度与连续前缀存活预测
 
 [新负载十轮盲测与消融](results/joint.md) 覆盖 94 次 CPU 回放和 160 次真机复测。主方案相对样本内中位数下界的额外误差为 0.3902 个百分点，覆盖率 89.38%，未达标。非对称区间比对称区间更窄且多覆盖 7 次。限制在 3 或 5 次采样的对照比固定 5 次节省 12.2% 回放时间。运行 `python3 verify_joint_results.py` 可离线复核，运行 `bash run-joint.sh cpu` 可用本轮 12-token 块映射进行纯 CPU 自适应预测。
